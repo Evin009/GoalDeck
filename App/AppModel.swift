@@ -23,6 +23,8 @@ final class AppModel: ObservableObject {
         token = Keychain.read()
         hasToken = token != nil
         reload()
+        // After an update the widget may still show what the old version drew.
+        WidgetCenter.shared.reloadAllTimelines()
         // Picks up tasks ticked in the widget.
         timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             Task { @MainActor in

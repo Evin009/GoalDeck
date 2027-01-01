@@ -109,7 +109,9 @@ struct DeckProvider: TimelineProvider {
         // A second entry at midnight brings up the next day's tasks.
         let midnight = Day.calendar.nextDate(after: now, matching: DateComponents(hour: 0, minute: 0),
                                              matchingPolicy: .nextTime) ?? now.addingTimeInterval(86400)
-        completion(Timeline(entries: [current(now), current(midnight)], policy: .after(midnight.addingTimeInterval(60))))
+        // The app asks for a redraw when something changes. macOS can skip one, so look again within half an hour.
+        let next = min(now.addingTimeInterval(1800), midnight.addingTimeInterval(60))
+        completion(Timeline(entries: [current(now), current(midnight)], policy: .after(next)))
     }
 }
 

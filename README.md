@@ -58,7 +58,7 @@ Daily targets are set in [`Shared/Board.swift`](Shared/Board.swift), and colors 
 ## How it works
 
 - NeetCode and GitHub are counted at 3am, 9am, 3pm and 9pm. A missed time is made up when the Mac wakes. **Sync now** counts right away.
-- Goals, steps and daily numbers are read from Notion every 15 seconds while GoalDeck runs. macOS decides when the widget redraws, so it can trail the app.
+- Goals, steps and daily numbers are read from Notion every 15 seconds while GoalDeck runs. macOS decides when the widget redraws, so it can trail the app. It looks for changes at least every half hour.
 - Steps ticked in the widget or app, and logged calories, water and sleep, reach Notion within seconds.
 - A higher number typed into Notion is never lowered by tracking.
 - Steps with **Today** ticked in the Goal Steps database come first. Yesterday's numbers are read too, so a late check-in shows up.

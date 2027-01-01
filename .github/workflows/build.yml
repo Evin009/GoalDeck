@@ -13,4 +13,9 @@ jobs:
           swiftc Shared/*.swift App/BoardSync.swift App/Planner.swift Tests/main.swift -o "$RUNNER_TEMP/tests"
           "$RUNNER_TEMP/tests"
       - name: Build the app and widget
-        run: xcodebuild -project GoalDeck.xcodeproj -scheme GoalDeck -configuration Release -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO build
+        run: xcodebuild -project GoalDeck.xcodeproj -scheme GoalDeck -configuration Release -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=20270101.1330 build
+      - name: The app and widget carry the build's version
+        run: |
+          app="$RUNNER_TEMP/build/Build/Products/Release/GoalDeck.app/Contents"
+          test "$(defaults read "$app/Info" CFBundleVersion)" = 20270101.1330
+          test "$(defaults read "$app/PlugIns/GoalDeckWidget.appex/Contents/Info" CFBundleVersion)" = 20270101.1330
