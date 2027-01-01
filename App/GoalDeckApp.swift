@@ -274,7 +274,7 @@ struct DayView: View {
                 HStack(alignment: .top) {
                     ForEach(Metric.allCases) { m in
                         VStack(spacing: 6) {
-                            Ring(value: board.value(m, on: day), target: m.target, color: Matte.metric(m)[0], size: 48)
+                            Ring(value: board.value(m, on: day), target: m.target, colors: Matte.metric(m), size: 56)
                             Text(Look.name(m)).font(.caption).foregroundStyle(Color.secondary)
                             if m == .calories || m == .water || m == .sleep {
                                 NumberField(metric: m, day: day, value: board.value(m, on: day)).id(m.rawValue + day)

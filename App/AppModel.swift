@@ -72,10 +72,11 @@ final class AppModel: ObservableObject {
         sync()
     }
 
-    /// Changes made here go to Notion within seconds. Notion is read every 10 minutes,
-    /// NeetCode and GitHub every 6 hours.
+    /// Changes made here go to Notion within seconds. Notion is read every 15 seconds, so that
+    /// changes made there show up almost at once, NeetCode and GitHub every 6 hours.
     private func syncIfDue() {
-        let wait: TimeInterval = deck.board?.hasPending == true && syncError == nil ? 5 : 600
+        // After a failure, such as Notion asking for fewer requests, wait a minute.
+        let wait: TimeInterval = syncError != nil ? 60 : deck.board?.hasPending == true ? 5 : 15
         if Date().timeIntervalSince(lastTry) > wait { sync() }
     }
 
@@ -85,6 +86,7 @@ final class AppModel: ObservableObject {
         lastTry = Date()
         let user = githubUser, reader = neetcode
         let track = trackNow || deck.board?.trackingDue() ?? true
+        let before = shown(deck)
         Task {
             do {
                 let today = Day.today, yesterday = Day.adding(-1, to: today)
@@ -101,8 +103,17 @@ final class AppModel: ObservableObject {
             } catch { syncError = error.localizedDescription }
             syncing = false
             reload()
-            WidgetCenter.shared.reloadAllTimelines()
+            // macOS limits how often a widget may redraw, so only ask when there is something new.
+            if shown(deck) != before { WidgetCenter.shared.reloadAllTimelines() }
         }
+    }
+
+    /// The deck without the times of the last sync, which nothing in the widget shows.
+    private func shown(_ deck: Deck) -> Deck {
+        var copy = deck
+        copy.board?.syncedAt = nil
+        copy.board?.trackedAt = nil
+        return copy
     }
 
     /// Once something is done today, a changed plan starts tomorrow.

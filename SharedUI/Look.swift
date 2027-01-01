@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 
 enum Look {
     static let colors: [Color] = [sky, peach, mint, lilac, rose, gold]
@@ -28,6 +29,16 @@ enum Look {
         case .calories: return peach
         case .water: return sky
         case .sleep: return lilac
+        }
+    }
+
+    static func icon(_ m: Metric) -> String {
+        switch m {
+        case .leetcode: return "chevron.left.forwardslash.chevron.right"
+        case .commits: return "arrow.triangle.branch"
+        case .calories: return "flame.fill"
+        case .water: return "drop.fill"
+        case .sleep: return "moon.fill"
         }
     }
 
@@ -150,21 +161,32 @@ struct Night: View {
 struct Ring: View {
     var value: Double
     var target: Double
-    var color: Color
+    var colors: [Color]
     var size: CGFloat = 50
+    /// Shown in the middle in place of the number.
+    var icon: String?
 
     var body: some View {
+        let share = CGFloat(min(1, max(0, value / target)))
         ZStack {
-            Circle().stroke(Color.white.opacity(0.2), lineWidth: size * 0.12)
-            Circle()
-                .trim(from: 0, to: CGFloat(min(1, max(0, value / target))))
-                .stroke(color, style: StrokeStyle(lineWidth: size * 0.12, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-            Text(Look.short(value))
-                .font(.system(size: size * 0.28, weight: .bold, design: .rounded))
-                .foregroundStyle(Color.white)
+            Circle().stroke(colors[0].opacity(0.16), lineWidth: size * 0.11)
+            if share > 0 {
+                Circle()
+                    .trim(from: 0, to: share)
+                    .stroke(Matte.fill(colors), style: StrokeStyle(lineWidth: size * 0.11, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .widgetAccentable()
+            }
+            if let icon {
+                Image(systemName: icon).font(.system(size: size * 0.3, weight: .bold))
+                    .foregroundStyle(colors[0])
+            } else {
+                Text(Look.short(value))
+                    .font(.system(size: size * 0.27, weight: .bold, design: .rounded))
+                    .foregroundStyle(Matte.text)
+            }
         }
-        .padding(size * 0.06)
+        .padding(size * 0.055)
         .frame(width: size, height: size)
     }
 }

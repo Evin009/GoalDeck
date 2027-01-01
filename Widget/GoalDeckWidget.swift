@@ -208,34 +208,30 @@ struct DeckFace: View {
         .padding(.horizontal, 10)
     }
 
-    /// Small: only the one thing to do now.
-    @ViewBuilder private var small: some View {
+    /// Small: the one thing to do now, over the four rings.
+    private var small: some View {
         let next = queue.first
-        let body = VStack(alignment: .leading, spacing: 6) {
-            label(next == nil ? "Today" : "Do this first")
-            Spacer(minLength: 0)
-            Text(next?.title ?? "All clear for today")
-                .font(.system(size: 17, weight: .semibold, design: .rounded))
-                .lineLimit(3).minimumScaleFactor(0.8)
-            Spacer(minLength: 0)
+        let top = VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 4) {
-                if let next {
-                    Image(systemName: Matte.icon(next.source))
-                    Text(Matte.name(next.source))
-                }
-                Spacer()
-                if board != nil { Text("\(wins)/4 wins").foregroundStyle(Matte.text.opacity(0.45)) }
+                if let next { Image(systemName: Matte.icon(next.source)).foregroundStyle(Matte.color(next.source)) }
+                label(next == nil ? "Today" : "Do this first")
             }
-            .font(.system(size: 10, weight: .bold))
-            .foregroundStyle(next.map { Matte.color($0.source) } ?? Matte.gold[0])
+            .font(.system(size: 9.5, weight: .bold))
+            Text(next?.title ?? "All clear for today")
+                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                .lineLimit(3).minimumScaleFactor(0.8)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .contentShape(Rectangle())
-        if let next, let task = next.task {
-            Button(intent: ToggleTaskIntent(taskID: task.taskID, day: task.day)) { body }.buttonStyle(.plain)
-        } else if let next {
-            Button(intent: TickStepIntent(stepID: next.id, day: entry.day)) { body }.buttonStyle(.plain)
-        } else {
-            body
+        return VStack(spacing: 6) {
+            if let next, let task = next.task {
+                Button(intent: ToggleTaskIntent(taskID: task.taskID, day: task.day)) { top }.buttonStyle(.plain)
+            } else if let next {
+                Button(intent: TickStepIntent(stepID: next.id, day: entry.day)) { top }.buttonStyle(.plain)
+            } else {
+                top
+            }
+            if let b = board { rings(b, size: 31, targets: false) }
         }
     }
 
@@ -248,36 +244,25 @@ struct DeckFace: View {
         }
     }
 
-    /// One quiet number per daily win. Water is a button that adds a glass.
-    private func metrics(_ b: Board) -> some View {
+    /// One ring per daily win, with its icon inside and its number below. Water adds a glass.
+    private func rings(_ b: Board, size: CGFloat, targets: Bool) -> some View {
         HStack(spacing: 0) {
             ForEach(Metric.wins) { m in
                 let value = b.value(m, on: entry.day)
-                let stack = VStack(spacing: 3) {
-                    HStack(alignment: .firstTextBaseline, spacing: 1) {
-                        Text(Look.short(value)).font(.system(size: 13, weight: .bold, design: .rounded))
-                        Text("/\(Look.short(m.target))").font(.system(size: 9, design: .rounded)).opacity(0.4)
-                    }
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(Color.white.opacity(0.08))
-                            Capsule().fill(Matte.fill(Matte.metric(m)))
-                                .frame(width: geo.size.width * CGFloat(min(1, value / m.target)))
-                                .widgetAccentable()
-                        }
-                    }
-                    .frame(width: 44, height: 3)
+                let stack = VStack(spacing: 2) {
+                    Ring(value: value, target: m.target, colors: Matte.metric(m), size: size, icon: Look.icon(m))
                     HStack(spacing: 2) {
-                        Text(Look.name(m))
-                        if m == .water { Image(systemName: "plus.circle.fill") }
+                        Text(Look.short(value)).fontWeight(.bold)
+                        if targets { Text("/\(Look.short(m.target))").opacity(0.4) }
+                        if targets && m == .water { Image(systemName: "plus.circle.fill").opacity(0.6) }
                     }
-                    .font(.system(size: 9)).opacity(0.5)
+                    .font(.system(size: 10, design: .rounded))
                 }
                 .frame(maxWidth: .infinity)
                 .contentShape(Rectangle())
                 if m == .water {
                     Button(intent: AddWaterIntent(day: entry.day)) { stack }.buttonStyle(.plain)
-                        .accessibilityLabel(Text("Water, \(Int(value)) glasses. Add one."))
+                        .accessibilityLabel(Text("Water, \(Int(value)) of \(Int(m.target)) glasses. Add one."))
                 } else {
                     stack.accessibilityElement(children: .ignore)
                         .accessibilityLabel(Text("\(Look.name(m)), \(Int(value)) of \(Int(m.target))"))
@@ -290,7 +275,7 @@ struct DeckFace: View {
         VStack(alignment: .leading, spacing: 0) {
             rows(2)
             Spacer(minLength: 6)
-            if let b = board { metrics(b) }
+            if let b = board { rings(b, size: 34, targets: true) }
         }
     }
 
@@ -308,12 +293,163 @@ struct DeckFace: View {
                 Text("\(later) more after these").font(.system(size: 10.5)).opacity(0.4).padding(.horizontal, 10)
             }
             Spacer(minLength: 0)
-            if let b = board { metrics(b) }
+            if let b = board { rings(b, size: 56, targets: true) }
         }
     }
 }
 
+/// The daily wins as rings inside one another, each marked with its icon where it starts.
+struct NestedRings: View {
+    var board: Board?
+    var day: String
+    var size: CGFloat
+
+    var body: some View {
+        let width = size * 0.105, gap = size * 0.014
+        ZStack {
+            ForEach(Array(Metric.wins.enumerated()), id: \.element) { i, m in
+                let colors = Matte.metric(m)
+                let share = CGFloat(min(1, max(0, (board?.value(m, on: day) ?? 0) / m.target)))
+                let radius = size / 2 - width / 2 - CGFloat(i) * (width + gap)
+                ZStack {
+                    Circle().stroke(colors[0].opacity(0.17), lineWidth: width)
+                    if share > 0 {
+                        Circle().trim(from: 0, to: share)
+                            .stroke(Matte.fill(colors), style: StrokeStyle(lineWidth: width, lineCap: .round))
+                            .rotationEffect(.degrees(-90))
+                            .widgetAccentable()
+                    }
+                }
+                .frame(width: radius * 2, height: radius * 2)
+                Image(systemName: Look.icon(m))
+                    .font(.system(size: width * (m == .leetcode ? 0.5 : 0.65), weight: .heavy))
+                    .foregroundStyle(share > 0 ? Matte.rgb(0x0C0B0F) : colors[0])
+                    .offset(y: -radius)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityElement()
+        .accessibilityLabel(Text(Metric.wins.map {
+            "\(Look.name($0)) \(Int(board?.value($0, on: day) ?? 0)) of \(Int($0.target))"
+        }.joined(separator: ", ")))
+    }
+}
+
+/// The rings widget's content for one size, apart from its background.
+struct RingsFace: View {
+    var entry: DeckEntry
+    var family: WidgetFamily
+
+    private var board: Board? { entry.deck.board }
+
+    var body: some View {
+        content
+            .foregroundStyle(Matte.text)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    @ViewBuilder private var content: some View {
+        if entry.failed {
+            Text("Your goals could not be read. Open GoalDeck to see why.").font(.callout)
+        } else if board == nil {
+            VStack(spacing: 8) {
+                NestedRings(board: nil, day: entry.day, size: 88)
+                Text("Connect Notion in GoalDeck").font(.system(size: 10.5)).opacity(0.6)
+            }
+        } else {
+            switch family {
+            case .systemSmall:
+                NestedRings(board: board, day: entry.day, size: 132)
+            case .systemLarge:
+                VStack(spacing: 22) {
+                    NestedRings(board: board, day: entry.day, size: 214)
+                    HStack(spacing: 0) {
+                        ForEach(Metric.wins) { m in
+                            legend(m) {
+                                VStack(spacing: 3) {
+                                    icon(m)
+                                    number(m)
+                                    Text(m == .water ? "Water +" : Look.name(m)).font(.system(size: 9.5)).opacity(0.5)
+                                }
+                                .frame(maxWidth: .infinity)
+                            }
+                        }
+                    }
+                }
+            default:
+                HStack(spacing: 20) {
+                    NestedRings(board: board, day: entry.day, size: 132)
+                    VStack(spacing: 11) {
+                        ForEach(Metric.wins) { m in
+                            legend(m) {
+                                HStack(spacing: 8) {
+                                    icon(m).frame(width: 16)
+                                    Text(Look.name(m)).font(.system(size: 12)).opacity(0.65)
+                                    if m == .water { Image(systemName: "plus.circle.fill").font(.system(size: 10)).opacity(0.6) }
+                                    Spacer(minLength: 4)
+                                    number(m)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func icon(_ m: Metric) -> some View {
+        Image(systemName: Look.icon(m)).font(.system(size: 11, weight: .bold))
+            .foregroundStyle(Matte.metric(m)[0])
+    }
+
+    private func number(_ m: Metric) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 1) {
+            Text(Look.short(board?.value(m, on: entry.day) ?? 0)).font(.system(size: 14, weight: .bold, design: .rounded))
+            Text("/\(Look.short(m.target))").font(.system(size: 9.5, design: .rounded)).opacity(0.4)
+        }
+    }
+
+    /// The water entry is a button that adds a glass.
+    @ViewBuilder private func legend(_ m: Metric, @ViewBuilder label: () -> some View) -> some View {
+        if m == .water {
+            Button(intent: AddWaterIntent(day: entry.day)) { label().contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+                .accessibilityHint(Text("Adds a glass"))
+        } else {
+            label()
+        }
+    }
+}
+
+struct RingsWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    var entry: DeckEntry
+
+    var body: some View {
+        RingsFace(entry: entry, family: family)
+            .containerBackground(for: .widget) { Night() }
+    }
+}
+
+struct RingsWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "GoalDeckRings", provider: DeckProvider()) { entry in
+            RingsWidgetView(entry: entry)
+        }
+        .configurationDisplayName("GoalDeck Rings")
+        .description("Your four daily wins as rings.")
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+    }
+}
+
 @main
+struct GoalDeckWidgets: WidgetBundle {
+    var body: some Widget {
+        GoalDeckWidget()
+        RingsWidget()
+    }
+}
+
 struct GoalDeckWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "GoalDeckWidget", provider: DeckProvider()) { entry in
