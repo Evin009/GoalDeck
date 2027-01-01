@@ -6,6 +6,8 @@ struct BoardStep: Codable, Identifiable, Equatable {
     var title: String
     var order: Double
     var done: Bool
+    /// Ticked "Today" in Notion: chosen for the day. nil in files saved before this was added.
+    var today: Bool?
 }
 
 struct BoardGoal: Codable, Identifiable, Equatable {
@@ -80,13 +82,16 @@ struct Board: Codable, Equatable {
         var id: String { step.id }
     }
 
-    /// Pinned steps first, then the next open step of each goal in board order, then what was ticked today.
+    /// Steps chosen for today in Notion first, then pinned steps, then the next open step of each goal in board order, then what was ticked today.
     func focus(on day: String) -> [Focus] {
         let sorted = goals.sorted { $0.order < $1.order }
         let all = sorted.flatMap { g in
             g.steps.sorted { $0.order < $1.order }.map { Focus(step: $0, goal: g.title, area: g.area) }
         }
-        var out = pins.compactMap { id in all.first { $0.id == id && !$0.step.done } }
+        var out = all.filter { $0.step.today == true && !$0.step.done }
+        for id in pins where !out.contains(where: { $0.id == id }) {
+            if let pinned = all.first(where: { $0.id == id && !$0.step.done }) { out.append(pinned) }
+        }
         for g in sorted {
             if let next = g.steps.filter({ !$0.done }).min(by: { $0.order < $1.order }),
                !out.contains(where: { $0.id == next.id }) {
@@ -112,8 +117,8 @@ struct Board: Codable, Equatable {
         pendingLogs[day, default: [:]][m.rawValue] = max(0, value)
     }
 
-    /// NeetCode and GitHub are counted every 6 hours. 22:00 comes just before the nightly check-in.
-    static let trackingHours = [4, 10, 16, 22]
+    /// NeetCode and GitHub are counted every 6 hours. 21:00 comes just before the nightly check-in.
+    static let trackingHours = [3, 9, 15, 21]
 
     func trackingDue(now: Date = Date()) -> Bool {
         guard let last = trackedAt else { return true }
@@ -159,7 +164,7 @@ extension Deck {
 
 /// One open thing to do today, in the order it should be done.
 struct Priority: Identifiable, Equatable {
-    enum Source: Equatable { case pinned, claude, board }
+    enum Source: Equatable { case today, pinned, claude, board }
     var id: String
     var title: String
     var source: Source
@@ -170,7 +175,7 @@ struct Priority: Identifiable, Equatable {
 }
 
 extension Deck {
-    /// Pinned steps first, then the day's open tasks from Claude's plans (milestones before routines),
+    /// Steps chosen for today in Notion, then pinned steps, then the day's open tasks from Claude's plans (milestones before routines),
     /// then the next open step of each goal. Finishing one moves the rest up.
     func priorities(on day: String) -> [Priority] {
         let steps = (board?.focus(on: day) ?? []).filter { !$0.step.done }
@@ -180,10 +185,13 @@ extension Deck {
         }
         let open = tasks(on: day).filter { !$0.done }
         let planned = open.filter(\.isMilestone) + open.filter { !$0.isMilestone }
-        return steps.filter { pins.contains($0.id) }.map { step($0, .pinned) }
+        let chosen = steps.filter { $0.step.today == true }
+        let rest = steps.filter { $0.step.today != true }
+        return chosen.map { step($0, .today) }
+            + rest.filter { pins.contains($0.id) }.map { step($0, .pinned) }
             + planned.map { Priority(id: $0.id, title: $0.title, source: .claude,
                                      detail: "\($0.minutes) min · \($0.goalTitle)", task: $0) }
-            + steps.filter { !pins.contains($0.id) }.map { step($0, .board) }
+            + rest.filter { !pins.contains($0.id) }.map { step($0, .board) }
     }
 
     /// Tasks and steps finished on a day.
