@@ -224,8 +224,10 @@ struct DayView: View {
                     Text(item.detail).font(.caption).foregroundStyle(Color.secondary).lineLimit(1)
                 }
                 Spacer()
-                Label(Matte.name(item.source), systemImage: Matte.icon(item.source))
-                    .font(.caption2.bold()).foregroundStyle(Matte.color(item.source))
+                if item.source != .claude {
+                    Label(Matte.name(item.source), systemImage: Matte.icon(item.source))
+                        .font(.caption2.bold()).foregroundStyle(Matte.color(item.source))
+                }
             }
             .padding(.horizontal, 16).padding(.vertical, first ? 18 : 11)
             .background(Color.white.opacity(first ? 0.08 : 0.04), in: RoundedRectangle(cornerRadius: 14))

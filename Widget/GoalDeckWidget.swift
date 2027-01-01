@@ -127,7 +127,7 @@ struct WidgetPriorityRow: View {
                 Text(item.title).font(.system(size: first ? 14 : 12, weight: first ? .semibold : .regular))
                     .foregroundStyle(Matte.text.opacity(first ? 1 : 0.7))
                     .lineLimit(1)
-                if first {
+                if first && item.source != .claude {
                     HStack(spacing: 4) {
                         Image(systemName: Matte.icon(item.source))
                         Text(Matte.name(item.source).uppercased()).kerning(0.5)
@@ -182,7 +182,7 @@ struct DeckFace: View {
             Text("Your goals could not be read. Open GoalDeck to see why.").font(.callout)
         } else if entry.deck.goals.isEmpty && board == nil {
             VStack(spacing: 8) {
-                Image(systemName: "sparkles").font(.title2).foregroundStyle(Matte.accent[0])
+                Image(systemName: "sunrise.fill").font(.title2).foregroundStyle(Matte.accent[0])
                 Text("Open GoalDeck to connect your board or add a goal.")
                     .font(.system(size: 11.5)).multilineTextAlignment(.center).opacity(0.7)
             }
@@ -213,7 +213,7 @@ struct DeckFace: View {
         let next = queue.first
         let top = VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 4) {
-                if let next { Image(systemName: Matte.icon(next.source)).foregroundStyle(Matte.color(next.source)) }
+                if let next, next.source != .claude { Image(systemName: Matte.icon(next.source)).foregroundStyle(Matte.color(next.source)) }
                 label(next == nil ? "Today" : "Do this first")
             }
             .font(.system(size: 9.5, weight: .bold))
