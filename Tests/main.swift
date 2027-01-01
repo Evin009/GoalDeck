@@ -67,6 +67,11 @@ nb.trackedAt = at("2027-01-05", 22, 1)
 check(!nb.trackingDue(now: at("2027-01-06", 3, 59)) && nb.trackingDue(now: at("2027-01-06", 8)), "a time missed while asleep is made up")
 check(nb.creditDay(now: at("2027-01-06", 8)) == "2027-01-05" && nb.creditDay(now: at("2027-01-06", 16)) == "2027-01-06" && nb.creditDay(now: at("2027-01-05", 22, 30)) == "2027-01-05", "late-night problems go to the evening before")
 
+var wk = Board()
+wk.logs["2027-01-05"] = [Metric.commits.rawValue: 1, Metric.water.rawValue: 8]
+let seven = wk.week(ending: "2027-01-06")
+check(seven.map(\.day) == Day.range("2026-12-31", "2027-01-06") && seven.map(\.wins) == [0, 0, 0, 0, 0, 2, 0], "seven days of wins")
+
 if CommandLine.arguments.contains("sync") {
     let local = URL(string: "http://127.0.0.1:8123/")!
     let s = Store(folder: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))

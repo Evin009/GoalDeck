@@ -65,6 +65,11 @@ struct Board: Codable, Equatable {
         Metric.wins.filter { value($0, on: day) >= $0.target }.count
     }
 
+    /// Daily wins for the seven days that end on the given day, oldest first.
+    func week(ending day: String) -> [(day: String, wins: Int)] {
+        (-6...0).map { Day.adding($0, to: day) }.map { ($0, wins(on: $0)) }
+    }
+
     var stepsDone: Int { goals.reduce(0) { $0 + $1.steps.filter(\.done).count } }
     var stepsTotal: Int { goals.reduce(0) { $0 + $1.steps.count } }
 
