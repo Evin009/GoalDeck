@@ -69,6 +69,10 @@ check(nb.creditDay(now: at("2027-01-06", 8)) == "2027-01-05" && nb.creditDay(now
 
 check(nb.creditDay(now: at("2027-01-06", 9, 15)) == "2027-01-05", "a first count after 9am still credits the evening before")
 
+nb.commitsAt = at("2027-01-05", 9, 1)
+check(!nb.commitsDue(now: at("2027-01-05", 9, 59)) && nb.commitsDue(now: at("2027-01-05", 10)) && nb.commitsDue(now: at("2027-01-06", 9, 30)), "commits are counted every hour")
+check(Board().commitsDue(), "a first sync counts commits")
+
 var wk = Board()
 wk.logs["2027-01-05"] = [Metric.commits.rawValue: 1, Metric.water.rawValue: 8]
 let seven = wk.week(ending: "2027-01-06")
@@ -107,7 +111,7 @@ if CommandLine.arguments.contains("sync") {
     let api = Notion(token: "good", base: local), today = Day.today
     var solved = ["a"]
     func sync() async throws -> [String] {
-        try await BoardSync.run(store: s, notion: api, track: true,
+        try await BoardSync.run(store: s, notion: api, track: true, commits: true,
             github: { [today: try await GitHub.commits(user: "Evin009", day: today, base: local)] }, neetcode: { solved })
     }
     func remote(_ id: String) async throws -> [String: Any] {
@@ -133,11 +137,11 @@ if CommandLine.arguments.contains("sync") {
     _ = try await api.call("PATCH", "pages/new", ["properties": ["LeetCode": ["number": 5]]])
     _ = try await sync()
     check(try s.load().board!.value(.leetcode, on: today) == 5, "a higher number typed in Notion wins")
-    let p2 = try await BoardSync.run(store: s, notion: api, track: true, github: { throw SyncError(message: "down") }, neetcode: { throw SyncError(message: "signed out") })
+    let p2 = try await BoardSync.run(store: s, notion: api, track: true, commits: true, github: { throw SyncError(message: "down") }, neetcode: { throw SyncError(message: "signed out") })
     let kept = try s.load().board!.value(.commits, on: today)
     check(p2.count == 2 && kept == 4, "a failing source is reported, nothing lost")
     try s.update { $0.withBoard { $0.set(.water, to: 6, day: today) } }
-    let quiet = try await BoardSync.run(store: s, notion: api, track: false, github: { throw SyncError(message: "called") }, neetcode: { throw SyncError(message: "called") })
+    let quiet = try await BoardSync.run(store: s, notion: api, track: false, commits: false, github: { throw SyncError(message: "called") }, neetcode: { throw SyncError(message: "called") })
     let after = try await remote("new")
     check(quiet.isEmpty && num(after, "Water (glasses)") == 6 && num(after, "Commits") == 4, "between counts only Notion is synced")
     _ = try await api.call("PATCH", "pages/s9", ["properties": ["Today": ["checkbox": true]]])
@@ -146,9 +150,13 @@ if CommandLine.arguments.contains("sync") {
     b = try s.load().board!
     check(b.focus(on: today).first?.step.title == "Step 9", "a step ticked Today in Notion comes first")
     check(b.value(.calories, on: Day.adding(-1, to: today)) == 2500, "numbers added to yesterday in Notion arrive")
+    let trackedBefore = try s.load().board!.trackedAt
+    let hourly = try await BoardSync.run(store: s, notion: api, track: false, commits: true, github: { [today: 9] }, neetcode: { throw SyncError(message: "called") })
+    b = try s.load().board!
+    check(hourly.isEmpty && b.value(.commits, on: today) == 9 && b.trackedAt == trackedBefore && !b.commitsDue(), "an hourly count updates commits and leaves NeetCode alone")
     let bad = Notion(token: "bad", base: local)
     try s.update { $0.withBoard { $0.tick("s3", day: today) } }
-    do { _ = try await BoardSync.run(store: s, notion: bad, track: true, github: { [:] }, neetcode: { [] }); check(false, "bad token") } catch { print("     ", error.localizedDescription); check(true, "bad token reported") }
+    do { _ = try await BoardSync.run(store: s, notion: bad, track: true, commits: true, github: { [:] }, neetcode: { [] }); check(false, "bad token") } catch { print("     ", error.localizedDescription); check(true, "bad token reported") }
     check(try s.load().board!.pendingTicks["s3"] == true, "tick waits when Notion is unreachable")
 }
 

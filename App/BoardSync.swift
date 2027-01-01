@@ -155,7 +155,7 @@ enum NeetCodeList {
 
 enum BoardSync {
     /// Sends what changed here, then takes the board's current state. Returns what could not be tracked.
-    static func run(store: Store, notion: Notion, track: Bool, github: () async throws -> [String: Int],
+    static func run(store: Store, notion: Notion, track: Bool, commits countCommits: Bool, github: () async throws -> [String: Int],
                     neetcode: () async throws -> [String]) async throws -> [String] {
         var problems: [String] = []
         let today = Day.today
@@ -184,8 +184,10 @@ enum BoardSync {
 
         // 3. Automatic numbers. One failing source does not stop the rest.
         var commits: [String: Int] = [:]
-        if track {
+        if countCommits {
             do { commits = try await github() } catch { problems.append("GitHub: \(error.localizedDescription)") }
+        }
+        if track {
             do {
                 let refs = try await neetcode()
                 try store.update { $0.withBoard { $0.sawSolved(refs, day: $0.creditDay()) } }
@@ -222,6 +224,7 @@ enum BoardSync {
         try store.update { $0.withBoard {
             $0.syncedAt = Date()
             if track { $0.trackedAt = Date() }
+            if countCommits { $0.commitsAt = Date() }
         } }
         return problems
     }

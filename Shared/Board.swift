@@ -54,8 +54,10 @@ struct Board: Codable, Equatable {
     var solved: [String]?
     var solvedPerDay: [String: Int] = [:]
     var syncedAt: Date?
-    /// When NeetCode and GitHub were last counted.
+    /// When NeetCode was last counted.
     var trackedAt: Date?
+    /// When GitHub commits were last counted.
+    var commitsAt: Date?
 
     var hasPending: Bool { !pendingTicks.isEmpty || !pendingLogs.isEmpty }
 
@@ -117,7 +119,14 @@ struct Board: Codable, Equatable {
         pendingLogs[day, default: [:]][m.rawValue] = max(0, value)
     }
 
-    /// NeetCode and GitHub are counted every 6 hours. 21:00 comes just before the nightly check-in.
+    /// Commits are counted every hour, on the hour.
+    func commitsDue(now: Date = Date()) -> Bool {
+        guard let last = commitsAt else { return true }
+        let hour = Day.calendar.dateInterval(of: .hour, for: now)?.start ?? now
+        return last < hour
+    }
+
+    /// NeetCode is counted every 6 hours. 21:00 comes just before the nightly check-in.
     static let trackingHours = [3, 9, 15, 21]
 
     func trackingDue(now: Date = Date()) -> Bool {

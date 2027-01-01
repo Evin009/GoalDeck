@@ -75,7 +75,8 @@ final class AppModel: ObservableObject {
     }
 
     /// Changes made here go to Notion within seconds. Notion is read every 15 seconds, so that
-    /// changes made there show up almost at once, NeetCode and GitHub every 6 hours.
+    /// changes made there show up almost at once, GitHub every hour and
+    /// NeetCode every 6 hours.
     private func syncIfDue() {
         // After a failure, such as Notion asking for fewer requests, wait a minute.
         let wait: TimeInterval = syncError != nil ? 60 : deck.board?.hasPending == true ? 5 : 15
@@ -88,19 +89,23 @@ final class AppModel: ObservableObject {
         lastTry = Date()
         let user = githubUser, reader = neetcode
         let track = trackNow || deck.board?.trackingDue() ?? true
+        let countCommits = trackNow || deck.board?.commitsDue() ?? true
         let before = shown(deck)
         Task {
             do {
                 let today = Day.today, yesterday = Day.adding(-1, to: today)
                 let notes = try await BoardSync.run(
-                    store: Store.shared, notion: Notion(token: token), track: track,
+                    store: Store.shared, notion: Notion(token: token), track: track, commits: countCommits,
                     github: {
                         // Yesterday too: the last commits may have come after the last sync of the day.
                         [today: try await GitHub.commits(user: user, day: today),
                          yesterday: try await GitHub.commits(user: user, day: yesterday)]
                     },
                     neetcode: { try await reader.solved() })
-                if track { syncNotes = notes }
+                // Keep what the source that was not counted this time said last.
+                syncNotes = syncNotes.filter {
+                    !(countCommits && $0.hasPrefix("GitHub:")) && !(track && $0.hasPrefix("NeetCode:"))
+                } + notes
                 syncError = nil
             } catch { syncError = error.localizedDescription }
             syncing = false
@@ -115,6 +120,7 @@ final class AppModel: ObservableObject {
         var copy = deck
         copy.board?.syncedAt = nil
         copy.board?.trackedAt = nil
+        copy.board?.commitsAt = nil
         return copy
     }
 
