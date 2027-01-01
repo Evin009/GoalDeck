@@ -18,6 +18,7 @@ struct GoalDeckApp: App {
                 .environmentObject(model)
                 .frame(minWidth: 820, minHeight: 560)
                 .preferredColorScheme(.dark)
+                .tint(Matte.accent[0])
         }
         MenuBarExtra("GoalDeck", systemImage: "sunrise.fill") {
             MenuItems().environmentObject(model)
@@ -81,6 +82,8 @@ struct MainView: View {
                     DayView(adding: $adding)
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(Night(edge: false).ignoresSafeArea())
         }
         .sheet(isPresented: $adding) { NewGoalView() }
     }
@@ -91,12 +94,12 @@ struct GoalRow: View {
     var progress: Progress
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        HStack {
             Text(goal.title).lineLimit(1)
-            GoalBar(progress: progress, color: Look.color(goal.color))
-            Text("\(Int(progress.done * 100))% · \(progress.status)").font(.caption).foregroundStyle(Color.secondary)
+            Spacer()
+            Text("\(Int(progress.done * 100))%").font(.caption).foregroundStyle(Color.secondary)
         }
-        .padding(.vertical, 4)
+        .help(progress.status)
     }
 }
 
@@ -107,7 +110,7 @@ struct Panel<Content: View>: View {
         VStack(alignment: .leading, spacing: 10) { content }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.white.opacity(0.06), in: RoundedRectangle(cornerRadius: 16))
+            .background(Color.white.opacity(0.045), in: RoundedRectangle(cornerRadius: 14))
     }
 }
 
@@ -137,6 +140,8 @@ struct DayView: View {
     @Binding var adding: Bool
     /// Days from today, so that the view moves on by itself after midnight.
     @State private var offset = 0
+    @State private var showLater = false
+    @State private var showDone = false
 
     private var day: String { Day.adding(offset, to: Day.today) }
 
@@ -145,68 +150,134 @@ struct DayView: View {
     }
 
     var body: some View {
-        let tasks = model.deck.tasks(on: day)
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                hero
-                if model.deck.board == nil {
+            VStack(alignment: .leading, spacing: 22) {
+                header
+                if model.deck.board == nil && model.deck.goals.isEmpty {
                     Panel {
-                        Text("Connect your Notion board").font(.headline)
-                        Text("Open Settings to bring in your goals and start tracking NeetCode and GitHub.").foregroundStyle(Color.secondary)
-                    }
-                }
-                if !tasks.isEmpty {
-                    Panel {
-                        Text("Tasks from your plans").font(.headline)
-                        ForEach(tasks) { task in
-                            CheckRow(title: task.title, label: "\(task.goalTitle) · \(task.minutes) min",
-                                     color: Look.color(task.color), done: task.done) {
-                                model.change { $0.toggle(taskID: task.taskID, day: task.day) }
-                            }
-                            .disabled(offset > 0)
-                        }
-                    }
-                } else if model.deck.goals.isEmpty {
-                    Panel {
-                        Text("Want daily tasks for a goal?").font(.headline)
-                        Text("Claude can break any goal into small steps with a deadline.").foregroundStyle(Color.secondary)
+                        Text("Start here").font(.headline)
+                        Text("Connect Notion in Settings, or let Claude plan a goal.").foregroundStyle(Color.secondary)
                         Button("New goal") { adding = true }.buttonStyle(.borderedProminent)
                     }
+                } else if offset == 0 {
+                    today
+                } else {
+                    otherDay
                 }
-                if offset == 0, let board = model.deck.board {
-                    Panel {
-                        Text("Next up from your board").font(.headline)
-                        ForEach(board.focus(on: day)) { f in
-                            CheckRow(title: f.step.title, label: f.goal, color: Look.area(f.area), done: f.step.done) {
-                                model.change { $0.withBoard { $0.tick(f.id, day: day) } }
-                            }
-                        }
-                    }
-                }
+                if let board = model.deck.board { numbers(board) }
             }
-            .padding(20)
+            .frame(maxWidth: 620)
+            .frame(maxWidth: .infinity)
+            .padding(28)
         }
     }
 
-    private var hero: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack {
-                Text(heading).font(.system(size: 26, weight: .bold, design: .rounded))
+    private var header: some View {
+        HStack {
+            Text(heading).font(.system(size: 24, weight: .bold, design: .rounded))
+            Spacer()
+            Button { offset -= 1 } label: { Image(systemName: "chevron.left") }.help("Previous day")
+            if offset != 0 { Button("Today") { offset = 0 } }
+            Button { offset += 1 } label: { Image(systemName: "chevron.right") }.help("Next day")
+        }
+        .buttonStyle(.borderless)
+    }
+
+    private func caption(_ text: String) -> some View {
+        Text(text.uppercased()).font(.caption).bold().kerning(1).foregroundStyle(Color.secondary)
+    }
+
+    /// Three priorities. Everything else stays folded away.
+    @ViewBuilder private var today: some View {
+        let queue = model.deck.priorities(on: day)
+        VStack(alignment: .leading, spacing: 8) {
+            caption("Priorities")
+            if queue.isEmpty {
+                Panel { Label("All clear for today", systemImage: "checkmark.seal.fill").foregroundStyle(Matte.gold[0]) }
+            }
+            ForEach(Array(queue.prefix(3).enumerated()), id: \.element.id) { i, item in
+                row(item, first: i == 0)
+            }
+        }
+        if queue.count > 3 {
+            DisclosureGroup("Later (\(queue.count - 3))", isExpanded: $showLater) {
+                VStack(spacing: 6) { ForEach(queue.dropFirst(3)) { row($0, first: false) } }.padding(.top, 8)
+            }
+        }
+        if model.deck.finished(on: day) > 0 {
+            DisclosureGroup("Done (\(model.deck.finished(on: day)))", isExpanded: $showDone) { done.padding(.top, 8) }
+        }
+    }
+
+    private func row(_ item: Priority, first: Bool) -> some View {
+        Button {
+            if let task = item.task {
+                model.change { $0.toggle(taskID: task.taskID, day: task.day) }
+            } else {
+                model.change { $0.withBoard { $0.tick(item.id, day: day) } }
+            }
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "circle").font(first ? .title : .title3).foregroundStyle(Matte.color(item.source))
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(item.title).font(first ? .title3.weight(.semibold) : .body)
+                    Text(item.detail).font(.caption).foregroundStyle(Color.secondary).lineLimit(1)
+                }
                 Spacer()
-                Button { offset -= 1 } label: { Image(systemName: "chevron.left") }.help("Previous day")
-                Button("Today") { offset = 0 }.disabled(offset == 0)
-                Button { offset += 1 } label: { Image(systemName: "chevron.right") }.help("Next day")
+                Label(Matte.name(item.source), systemImage: Matte.icon(item.source))
+                    .font(.caption2.bold()).foregroundStyle(Matte.color(item.source))
+            }
+            .padding(.horizontal, 16).padding(.vertical, first ? 18 : 11)
+            .background(Color.white.opacity(first ? 0.08 : 0.04), in: RoundedRectangle(cornerRadius: 14))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// Ticked today. Click to undo.
+    private var done: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(model.deck.tasks(on: day).filter(\.done)) { task in
+                CheckRow(title: task.title, label: task.goalTitle, color: Matte.accent[0], done: true) {
+                    model.change { $0.toggle(taskID: task.taskID, day: task.day) }
+                }
             }
             if let board = model.deck.board {
+                ForEach(board.focus(on: day).filter(\.step.done)) { f in
+                    CheckRow(title: f.step.title, label: f.goal, color: Matte.accent[0], done: true) {
+                        model.change { $0.withBoard { $0.tick(f.id, day: day) } }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Past and future days list the planned tasks only.
+    @ViewBuilder private var otherDay: some View {
+        let tasks = model.deck.tasks(on: day)
+        VStack(alignment: .leading, spacing: 10) {
+            caption("Planned")
+            if tasks.isEmpty { Text("Nothing planned.").foregroundStyle(Color.secondary) }
+            ForEach(tasks) { task in
+                CheckRow(title: task.title, label: "\(task.minutes) min", color: Matte.accent[0], done: task.done) {
+                    model.change { $0.toggle(taskID: task.taskID, day: task.day) }
+                }
+                .disabled(offset > 0)
+            }
+        }
+    }
+
+    private func numbers(_ board: Board) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            caption("\(board.wins(on: day)) of 4 wins")
+            Panel {
                 HStack(alignment: .top) {
                     ForEach(Metric.allCases) { m in
                         VStack(spacing: 6) {
-                            Ring(value: board.value(m, on: day), target: m.target, color: Look.metric(m), size: 70)
-                            Text(Look.name(m)).font(.callout)
+                            Ring(value: board.value(m, on: day), target: m.target, color: Matte.metric(m)[0], size: 48)
+                            Text(Look.name(m)).font(.caption).foregroundStyle(Color.secondary)
                             if m == .calories || m == .water || m == .sleep {
                                 NumberField(metric: m, day: day, value: board.value(m, on: day)).id(m.rawValue + day)
-                            } else {
-                                Text("automatic").font(.caption).opacity(0.7)
                             }
                         }
                         .frame(maxWidth: .infinity)
@@ -214,10 +285,6 @@ struct DayView: View {
                 }
             }
         }
-        .padding(22)
-        .foregroundStyle(Color.white)
-        .background(Dawn())
-        .clipShape(RoundedRectangle(cornerRadius: 22))
     }
 }
 
@@ -245,35 +312,50 @@ struct NumberField: View {
 
 struct BoardView: View {
     @EnvironmentObject private var model: AppModel
+    /// Goals whose every step is showing.
+    @State private var open: Set<String> = []
 
     var body: some View {
         ScrollView {
             if let board = model.deck.board {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 12) {
                     HStack {
-                        Text("Vision board").font(.system(size: 26, weight: .bold, design: .rounded))
+                        Text("Vision board").font(.system(size: 24, weight: .bold, design: .rounded))
                         Spacer()
                         Text("\(board.stepsDone) of \(board.stepsTotal) steps").foregroundStyle(Color.secondary)
                     }
-                    Text("Pin a step to keep it at the top of your widget.").foregroundStyle(Color.secondary)
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 290), spacing: 14, alignment: .top)], alignment: .leading, spacing: 14) {
-                        ForEach(board.goals) { goal in card(goal, board) }
-                    }
+                    ForEach(board.goals) { goal in card(goal, board) }
                 }
-                .padding(20)
+                .frame(maxWidth: 620)
+                .frame(maxWidth: .infinity)
+                .padding(28)
             } else {
-                Text("Connect Notion in Settings to see your board here.").padding(20)
+                Text("Connect Notion in Settings to see your board here.").padding(28)
             }
         }
     }
 
     private func card(_ goal: BoardGoal, _ board: Board) -> some View {
-        let color = Look.area(goal.area)
+        let color = Matte.area(goal.area)
+        let expanded = open.contains(goal.id)
+        // Closed, a card shows only the next step.
+        let shown = expanded ? goal.steps : Array(goal.steps.filter { !$0.done }.prefix(1))
         return Panel {
-            Text(goal.area.uppercased()).font(.caption2).bold().foregroundStyle(color)
-            Text(goal.title).font(.headline)
-            ShareBar(share: goal.share, color: color)
-            ForEach(goal.steps) { step in
+            Button {
+                if expanded { open.remove(goal.id) } else { open.insert(goal.id) }
+            } label: {
+                HStack {
+                    Circle().fill(color).frame(width: 8, height: 8)
+                    Text(goal.title).font(.headline)
+                    Spacer()
+                    Text("\(goal.steps.filter(\.done).count)/\(goal.steps.count)").foregroundStyle(Color.secondary)
+                    Image(systemName: expanded ? "chevron.up" : "chevron.down").foregroundStyle(Color.secondary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(expanded ? "Show the next step only" : "Show every step")
+            ForEach(shown) { step in
                 HStack(spacing: 6) {
                     CheckRow(title: step.title, label: "", color: color, done: step.done) {
                         model.change { $0.withBoard { $0.tick(step.id, day: Day.today) } }
@@ -283,8 +365,8 @@ struct BoardView: View {
                             Image(systemName: board.pins.contains(step.id) ? "pin.fill" : "pin")
                         }
                         .buttonStyle(.plain)
-                        .foregroundStyle(board.pins.contains(step.id) ? color : Color.secondary)
-                        .help("Keep at the top of the widget")
+                        .foregroundStyle(board.pins.contains(step.id) ? Matte.gold[0] : Color.secondary)
+                        .help("Make this a top priority")
                     }
                 }
             }
@@ -560,7 +642,7 @@ struct GoalView: View {
                         .padding(6)
                     }
                 }
-                PlanView(plan: goal.plan)
+                DisclosureGroup("Full plan") { PlanView(plan: goal.plan).padding(.top, 8) }
             }
             .padding()
         }

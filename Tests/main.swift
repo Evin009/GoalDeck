@@ -72,6 +72,20 @@ wk.logs["2027-01-05"] = [Metric.commits.rawValue: 1, Metric.water.rawValue: 8]
 let seven = wk.week(ending: "2027-01-06")
 check(seven.map(\.day) == Day.range("2026-12-31", "2027-01-06") && seven.map(\.wins) == [0, 0, 0, 0, 0, 2, 0], "seven days of wins")
 
+var pd = Deck(goals: [Goal(id: "g", title: "G", details: "", deadline: "2027-01-13", minutesPerDay: 30, color: 0,
+    plan: Plan(summary: "", realityCheck: "", start: "2027-01-04", phases: [Phase(title: "P", start: "2027-01-04", end: "2027-01-13", tasks: [daily])],
+               milestones: [Milestone(id: "m", title: "Test", date: "2027-01-04", minutes: 5)]))])
+var pb = Board()
+pb.goals = [BoardGoal(id: "x", title: "X", area: "Mind", order: 0, steps: [
+    BoardStep(id: "s1", title: "One", order: 0, done: false), BoardStep(id: "s2", title: "Two", order: 1, done: false),
+    BoardStep(id: "s3", title: "Three", order: 2, done: false)])]
+pb.pins = ["s3"]
+pd.board = pb
+check(pd.priorities(on: "2027-01-04").map(\.title) == ["Three", "Test", "Read", "One"], "pinned, then Claude, then board")
+pd.withBoard { $0.tick("s3", day: "2027-01-04"); $0.tick("s1", day: "2027-01-04") }
+pd.toggle(taskID: "m", day: "2027-01-04")
+check(pd.priorities(on: "2027-01-04").map(\.title) == ["Read", "Two"] && pd.finished(on: "2027-01-04") == 3, "the rest move up")
+
 if CommandLine.arguments.contains("sync") {
     let local = URL(string: "http://127.0.0.1:8123/")!
     let s = Store(folder: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString))

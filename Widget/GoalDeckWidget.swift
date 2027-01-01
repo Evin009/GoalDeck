@@ -113,136 +113,33 @@ struct DeckProvider: TimelineProvider {
     }
 }
 
-/// One line in the widget: a task from a Claude plan, or a step from the Notion board.
-struct WidgetItem: Identifiable {
-    var id: String
-    var title: String
-    var label: String
-    var color: Color
-    var done: Bool
-    var task: DayTask?
-}
-
-/// Dusty, low-shine shades for the widget. Each metric runs between two of them.
-enum Matte {
-    static func rgb(_ hex: Int) -> Color {
-        Color(red: Double(hex >> 16 & 0xFF) / 255, green: Double(hex >> 8 & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
-    }
-    static let plum = rgb(0x5B4378), clay = rgb(0x8A4A55)
-    static let accent = [rgb(0xA58BC4), rgb(0xA8607F)]
-    static let gold = [rgb(0xD9B27C), rgb(0xB07A52)]
-
-    static func metric(_ m: Metric) -> [Color] {
-        switch m {
-        case .leetcode: return gold
-        case .commits: return [rgb(0x93C1A8), rgb(0x4F8A80)]
-        case .calories: return [rgb(0xD69290), rgb(0xA45670)]
-        case .water: return [rgb(0x8FB0D4), rgb(0x5A6FA6)]
-        case .sleep: return accent
-        }
-    }
-
-    static func tone(_ index: Int) -> Color {
-        let all = [Metric.water, .calories, .commits, .sleep, .calories, .leetcode]
-        return metric(all[abs(index) % all.count])[0]
-    }
-    static func area(_ name: String) -> Color {
-        switch name {
-        case "Career": return metric(.water)[0]
-        case "Wellbeing": return metric(.calories)[0]
-        case "Money": return gold[0]
-        case "Mind": return metric(.commits)[0]
-        default: return accent[0]
-        }
-    }
-
-    static func fill(_ colors: [Color]) -> LinearGradient {
-        LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
-    }
-}
-
-/// Charcoal with a faint plum and clay tint, and a fine grain that takes the shine off.
-struct Night: View {
-    var body: some View {
-        ZStack {
-            LinearGradient(colors: [Matte.rgb(0x18151F), Matte.rgb(0x0C0B0F)], startPoint: .topLeading, endPoint: .bottomTrailing)
-            GeometryReader { geo in
-                let reach = max(geo.size.width, geo.size.height)
-                RadialGradient(colors: [Matte.plum.opacity(0.34), Color.clear], center: .topLeading,
-                               startRadius: 0, endRadius: reach * 0.85)
-                RadialGradient(colors: [Matte.clay.opacity(0.22), Color.clear], center: .bottomTrailing,
-                               startRadius: 0, endRadius: reach * 0.75)
-            }
-            Canvas { context, size in
-                // Fixed seed, so that the grain does not move between redraws.
-                var seed: UInt64 = 7
-                func next(_ limit: CGFloat) -> CGFloat {
-                    seed = seed &* 6364136223846793005 &+ 1442695040888963407
-                    return CGFloat(seed >> 33) / CGFloat(1 << 31) * limit
-                }
-                var light = Path(), dark = Path()
-                for i in 0..<Int(size.width * size.height / 14) {
-                    let dot = CGRect(x: next(size.width), y: next(size.height), width: 0.7, height: 0.7)
-                    if i % 2 == 0 { light.addRect(dot) } else { dark.addRect(dot) }
-                }
-                context.fill(light, with: .color(.white.opacity(0.055)))
-                context.fill(dark, with: .color(.black.opacity(0.22)))
-            }
-            ContainerRelativeShape().strokeBorder(Color.white.opacity(0.07), lineWidth: 1)
-        }
-    }
-}
-
-/// One ring inside another for each daily win, as in Apple's Fitness rings.
-struct Rings: View {
-    var values: [(value: Double, target: Double, colors: [Color])]
-    var size: CGFloat
-
-    var body: some View {
-        let width = size * 0.088, gap = size * 0.018
-        ZStack {
-            ForEach(values.indices, id: \.self) { i in
-                let r = values[i]
-                let share = r.target > 0 ? CGFloat(min(1, max(0, r.value / r.target))) : 0
-                ZStack {
-                    Circle().stroke(r.colors[0].opacity(0.16), lineWidth: width)
-                    if share > 0 {
-                        Circle().trim(from: 0, to: share)
-                            .stroke(Matte.fill(r.colors), style: StrokeStyle(lineWidth: width, lineCap: .round))
-                            .rotationEffect(.degrees(-90))
-                            .widgetAccentable()
-                    }
-                }
-                .padding(width / 2 + CGFloat(i) * (width + gap))
-            }
-        }
-        .frame(width: size, height: size)
-    }
-}
-
-struct ItemRow: View {
-    var item: WidgetItem
+struct WidgetPriorityRow: View {
+    var item: Priority
     var day: String
-    var showLabel: Bool
+    /// The first in line is drawn larger, on its own card.
+    var first: Bool
 
     private var line: some View {
-        HStack(spacing: 8) {
-            Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
-                .font(.system(size: 14, weight: .medium)).foregroundStyle(item.color)
-            Text(item.title)
-                .font(.system(size: 12.5, weight: .medium))
-                .strikethrough(item.done)
-                .foregroundStyle(Color.white.opacity(item.done ? 0.4 : 0.95))
-                .lineLimit(1)
-            Spacer(minLength: 4)
-            if showLabel {
-                Text(item.label).font(.system(size: 9.5, weight: .semibold))
-                    .foregroundStyle(item.color.opacity(item.done ? 0.5 : 1))
-                    .padding(.horizontal, 6).padding(.vertical, 2)
-                    .background(item.color.opacity(0.13), in: Capsule())
+        HStack(spacing: 9) {
+            Image(systemName: "circle").font(.system(size: first ? 17 : 13, weight: .medium))
+                .foregroundStyle(Matte.color(item.source))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(item.title).font(.system(size: first ? 14 : 12, weight: first ? .semibold : .regular))
+                    .foregroundStyle(Matte.text.opacity(first ? 1 : 0.7))
                     .lineLimit(1)
+                if first {
+                    HStack(spacing: 4) {
+                        Image(systemName: Matte.icon(item.source))
+                        Text(Matte.name(item.source).uppercased()).kerning(0.5)
+                    }
+                    .font(.system(size: 8.5, weight: .bold)).foregroundStyle(Matte.color(item.source))
+                }
             }
+            Spacer(minLength: 0)
         }
+        .padding(.horizontal, 10)
+        .padding(.vertical, first ? 7 : 0)
+        .background(Color.white.opacity(first ? 0.07 : 0), in: RoundedRectangle(cornerRadius: 11))
         .contentShape(Rectangle())
     }
 
@@ -271,30 +168,12 @@ struct DeckFace: View {
     var family: WidgetFamily
 
     private var board: Board? { entry.deck.board }
-
-    /// Open items first, so that what is left to do is always in view.
-    private var items: [WidgetItem] {
-        var all = entry.deck.tasks(on: entry.day).map { t in
-            WidgetItem(id: t.id, title: t.title, label: "\(t.minutes) min", color: Matte.tone(t.color), done: t.done, task: t)
-        }
-        for f in board?.focus(on: entry.day) ?? [] {
-            all.append(WidgetItem(id: f.id, title: f.step.title, label: f.area, color: Matte.area(f.area), done: f.step.done, task: nil))
-        }
-        return all
-    }
-
-    /// Keeps the last line for something already finished today, if there is anything.
-    private func visible(_ limit: Int) -> [WidgetItem] {
-        let open = items.filter { !$0.done }, done = items.filter { $0.done }
-        let doneShown = done.isEmpty ? 0 : max(limit > 2 ? 1 : 0, min(done.count, limit - open.count))
-        return Array(open.prefix(limit - doneShown)) + Array(done.suffix(doneShown))
-    }
-
+    private var queue: [Priority] { entry.deck.priorities(on: entry.day) }
     private var wins: Int { board?.wins(on: entry.day) ?? 0 }
 
     var body: some View {
         content
-            .foregroundStyle(Matte.rgb(0xECE8F0))
+            .foregroundStyle(Matte.text)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
@@ -302,11 +181,10 @@ struct DeckFace: View {
         if entry.failed {
             Text("Your goals could not be read. Open GoalDeck to see why.").font(.callout)
         } else if entry.deck.goals.isEmpty && board == nil {
-            VStack(spacing: 10) {
-                Rings(values: Metric.wins.map { (0, $0.target, Matte.metric($0)) }, size: 72)
+            VStack(spacing: 8) {
+                Image(systemName: "sparkles").font(.title2).foregroundStyle(Matte.accent[0])
                 Text("Open GoalDeck to connect your board or add a goal.")
-                    .font(.system(size: 11.5, weight: .medium)).multilineTextAlignment(.center)
-                    .foregroundStyle(Color.white.opacity(0.7))
+                    .font(.system(size: 11.5)).multilineTextAlignment(.center).opacity(0.7)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
@@ -318,179 +196,119 @@ struct DeckFace: View {
         }
     }
 
-    /// The four daily wins with a board, otherwise the share of today's tasks that are done.
-    private func rings(_ size: CGFloat) -> some View {
-        var values: [(value: Double, target: Double, colors: [Color])] = [
-            (Double(items.filter(\.done).count), Double(max(1, items.count)), Matte.accent)
-        ]
-        if let b = board { values = Metric.wins.map { (b.value($0, on: entry.day), $0.target, Matte.metric($0)) } }
-        let summary = board == nil ? "\(items.filter(\.done).count) of \(items.count) tasks" : "\(wins) of 4 daily wins"
-        return Rings(values: values, size: size)
-            .accessibilityElement()
-            .accessibilityLabel(Text(summary))
+    private func label(_ text: String) -> some View {
+        Text(text.uppercased()).font(.system(size: 9.5, weight: .bold)).kerning(0.8).opacity(0.45)
     }
 
-    private var score: some View {
-        let done = board == nil ? items.filter(\.done).count : wins
-        let total = board == nil ? items.count : Metric.wins.count
-        let complete = total > 0 && done == total
-        return HStack(spacing: 3) {
-            if complete { Image(systemName: "sparkles") }
-            Text("\(done)/\(total)")
+    private var clear: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "checkmark.seal.fill").foregroundStyle(Matte.gold[0])
+            Text("All clear for today").font(.system(size: 13, weight: .semibold))
         }
-        .font(.system(size: 11, weight: .heavy, design: .rounded))
-        .foregroundStyle(Color.white)
-        .padding(.horizontal, 9).padding(.vertical, 3)
-        .background(Matte.fill(complete ? Matte.gold : Matte.accent), in: Capsule())
+        .padding(.horizontal, 10)
     }
 
-    private func number(_ value: Double, target: Double, size: CGFloat) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(Look.short(value)).font(.system(size: size, weight: .bold, design: .rounded))
-            Text(" / \(Look.short(target))").font(.system(size: size * 0.7, weight: .medium, design: .rounded))
-                .foregroundStyle(Color.white.opacity(0.45))
-        }
-        .lineLimit(1)
-    }
-
-    /// Water can be added from the widget, so its entry is a button.
-    @ViewBuilder private func tappable(_ m: Metric, _ b: Board, @ViewBuilder label: () -> some View) -> some View {
-        let value = Int(b.value(m, on: entry.day))
-        if m == .water {
-            Button(intent: AddWaterIntent(day: entry.day)) { label().contentShape(Rectangle()) }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("Water, \(value) glasses. Add one."))
-        } else {
-            label()
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text("\(Look.name(m)), \(value) of \(Int(m.target))"))
-        }
-    }
-
-    private var plus: some View {
-        Image(systemName: "plus.circle.fill").font(.system(size: 10)).foregroundStyle(Matte.fill(Matte.metric(.water)))
-    }
-
-    private func tile(_ m: Metric, _ b: Board) -> some View {
-        tappable(m, b) {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 4) {
-                    Text(Look.name(m).uppercased()).font(.system(size: 8.5, weight: .bold)).kerning(0.4)
-                        .foregroundStyle(Matte.fill(Matte.metric(m)))
-                    if m == .water { plus }
+    /// Small: only the one thing to do now.
+    @ViewBuilder private var small: some View {
+        let next = queue.first
+        let body = VStack(alignment: .leading, spacing: 6) {
+            label(next == nil ? "Today" : "Do this first")
+            Spacer(minLength: 0)
+            Text(next?.title ?? "All clear for today")
+                .font(.system(size: 17, weight: .semibold, design: .rounded))
+                .lineLimit(3).minimumScaleFactor(0.8)
+            Spacer(minLength: 0)
+            HStack(spacing: 4) {
+                if let next {
+                    Image(systemName: Matte.icon(next.source))
+                    Text(Matte.name(next.source))
                 }
-                number(b.value(m, on: entry.day), target: m.target, size: 15)
+                Spacer()
+                if board != nil { Text("\(wins)/4 wins").foregroundStyle(Matte.text.opacity(0.45)) }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .font(.system(size: 10, weight: .bold))
+            .foregroundStyle(next.map { Matte.color($0.source) } ?? Matte.gold[0])
+        }
+        .contentShape(Rectangle())
+        if let next, let task = next.task {
+            Button(intent: ToggleTaskIntent(taskID: task.taskID, day: task.day)) { body }.buttonStyle(.plain)
+        } else if let next {
+            Button(intent: TickStepIntent(stepID: next.id, day: entry.day)) { body }.buttonStyle(.plain)
+        } else {
+            body
         }
     }
 
-    private var small: some View {
-        VStack(spacing: 8) {
-            HStack {
-                Text("Today").font(.system(size: 14, weight: .bold, design: .rounded))
-                Spacer()
-                score
+    private func rows(_ limit: Int) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            if queue.isEmpty { clear }
+            ForEach(Array(queue.prefix(limit).enumerated()), id: \.element.id) { i, item in
+                WidgetPriorityRow(item: item, day: entry.day, first: i == 0)
             }
-            rings(104).frame(maxHeight: .infinity)
+        }
+    }
+
+    /// One quiet number per daily win. Water is a button that adds a glass.
+    private func metrics(_ b: Board) -> some View {
+        HStack(spacing: 0) {
+            ForEach(Metric.wins) { m in
+                let value = b.value(m, on: entry.day)
+                let stack = VStack(spacing: 3) {
+                    HStack(alignment: .firstTextBaseline, spacing: 1) {
+                        Text(Look.short(value)).font(.system(size: 13, weight: .bold, design: .rounded))
+                        Text("/\(Look.short(m.target))").font(.system(size: 9, design: .rounded)).opacity(0.4)
+                    }
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color.white.opacity(0.08))
+                            Capsule().fill(Matte.fill(Matte.metric(m)))
+                                .frame(width: geo.size.width * CGFloat(min(1, value / m.target)))
+                                .widgetAccentable()
+                        }
+                    }
+                    .frame(width: 44, height: 3)
+                    HStack(spacing: 2) {
+                        Text(Look.name(m))
+                        if m == .water { Image(systemName: "plus.circle.fill") }
+                    }
+                    .font(.system(size: 9)).opacity(0.5)
+                }
+                .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
+                if m == .water {
+                    Button(intent: AddWaterIntent(day: entry.day)) { stack }.buttonStyle(.plain)
+                        .accessibilityLabel(Text("Water, \(Int(value)) glasses. Add one."))
+                } else {
+                    stack.accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Text("\(Look.name(m)), \(Int(value)) of \(Int(m.target))"))
+                }
+            }
         }
     }
 
     private var medium: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if let b = board {
-                HStack(spacing: 14) {
-                    rings(74)
-                    VStack(spacing: 7) {
-                        HStack(spacing: 6) { tile(.leetcode, b); tile(.commits, b) }
-                        HStack(spacing: 6) { tile(.calories, b); tile(.water, b) }
-                    }
-                }
-            } else {
-                HStack { Text("Today").font(.system(size: 15, weight: .bold, design: .rounded)); Spacer(); score }
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(visible(board == nil ? 4 : 2)) { ItemRow(item: $0, day: entry.day, showLabel: board == nil) }
-                if items.isEmpty { Text("Nothing left to do.").font(.callout) }
-            }
-        }
-    }
-
-    private func legend(_ b: Board) -> some View {
-        VStack(spacing: 7) {
-            ForEach(Metric.wins) { m in
-                tappable(m, b) {
-                    HStack(spacing: 6) {
-                        Circle().fill(Matte.fill(Matte.metric(m))).frame(width: 7, height: 7)
-                        Text(Look.name(m)).font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(Color.white.opacity(0.75))
-                        if m == .water { plus }
-                        Spacer(minLength: 4)
-                        number(b.value(m, on: entry.day), target: m.target, size: 14)
-                    }
-                }
-            }
-        }
-    }
-
-    /// Seven bars, one a day. Each filled part is one of that day's wins.
-    private func week(_ b: Board) -> some View {
-        HStack(spacing: 6) {
-            ForEach(b.week(ending: entry.day), id: \.day) { d in
-                VStack(spacing: 4) {
-                    HStack(spacing: 1.5) {
-                        ForEach(0..<Metric.wins.count, id: \.self) { i in
-                            RoundedRectangle(cornerRadius: 2)
-                                .fill(i < d.wins ? AnyShapeStyle(Matte.fill(d.wins == Metric.wins.count ? Matte.gold : Matte.accent))
-                                                 : AnyShapeStyle(Color.white.opacity(0.08)))
-                        }
-                    }
-                    .frame(height: 14)
-                    Text((Day.date(d.day) ?? entry.date).formatted(.dateTime.weekday(.narrow)))
-                        .font(.system(size: 9.5, weight: d.day == entry.day ? .heavy : .medium))
-                        .foregroundStyle(Color.white.opacity(d.day == entry.day ? 1 : 0.4))
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text("\(d.day), \(d.wins) of 4 wins"))
-            }
+        VStack(alignment: .leading, spacing: 0) {
+            rows(2)
+            Spacer(minLength: 6)
+            if let b = board { metrics(b) }
         }
     }
 
     private var large: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
                 Text(entry.date.formatted(.dateTime.weekday(.wide))).font(.system(size: 19, weight: .bold, design: .rounded))
-                Text(entry.date.formatted(.dateTime.month(.abbreviated).day()))
-                    .font(.system(size: 13, weight: .medium, design: .rounded)).foregroundStyle(Color.white.opacity(0.5))
                 Spacer()
-                score
+                if board != nil { Text("\(wins) of 4 wins").font(.system(size: 11, weight: .semibold)).opacity(0.5) }
             }
-            if let b = board {
-                HStack(spacing: 18) { rings(98); legend(b) }
-                week(b)
-                LinearGradient(colors: [Matte.plum.opacity(0), Matte.accent[0].opacity(0.45), Matte.plum.opacity(0)],
-                               startPoint: .leading, endPoint: .trailing).frame(height: 1)
-            }
-            VStack(alignment: .leading, spacing: 7) {
-                ForEach(visible(board == nil ? 10 : 5)) { ItemRow(item: $0, day: entry.day, showLabel: true) }
-                if items.isEmpty { Text("Nothing left to do.").font(.callout) }
+            label("Priorities")
+            rows(3)
+            let later = queue.count - 3
+            if later > 0 {
+                Text("\(later) more after these").font(.system(size: 10.5)).opacity(0.4).padding(.horizontal, 10)
             }
             Spacer(minLength: 0)
-            if let b = board {
-                HStack(spacing: 8) {
-                    Text("Vision board")
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(Color.white.opacity(0.08))
-                            Capsule().fill(Matte.fill(Matte.accent))
-                                .frame(width: geo.size.width * CGFloat(b.stepsDone) / CGFloat(max(1, b.stepsTotal)))
-                        }
-                    }
-                    .frame(height: 6)
-                    Text("\(b.stepsDone)/\(b.stepsTotal)")
-                }
-                .font(.system(size: 10, weight: .semibold)).foregroundStyle(Color.white.opacity(0.55))
-            }
+            if let b = board { metrics(b) }
         }
     }
 }

@@ -51,16 +51,98 @@ enum Look {
     }
 }
 
-/// The sunrise behind the widget and the app's header.
-struct Dawn: View {
+/// Dusty, low-shine shades for the widget. Each metric runs between two of them.
+enum Matte {
+    static func rgb(_ hex: Int) -> Color {
+        Color(red: Double(hex >> 16 & 0xFF) / 255, green: Double(hex >> 8 & 0xFF) / 255, blue: Double(hex & 0xFF) / 255)
+    }
+    static let plum = rgb(0x5B4378), clay = rgb(0x8A4A55)
+    static let accent = [rgb(0xA58BC4), rgb(0xA8607F)]
+    static let gold = [rgb(0xD9B27C), rgb(0xB07A52)]
+
+    static func metric(_ m: Metric) -> [Color] {
+        switch m {
+        case .leetcode: return gold
+        case .commits: return [rgb(0x93C1A8), rgb(0x4F8A80)]
+        case .calories: return [rgb(0xD69290), rgb(0xA45670)]
+        case .water: return [rgb(0x8FB0D4), rgb(0x5A6FA6)]
+        case .sleep: return accent
+        }
+    }
+
+    static func tone(_ index: Int) -> Color {
+        let all = [Metric.water, .calories, .commits, .sleep, .calories, .leetcode]
+        return metric(all[abs(index) % all.count])[0]
+    }
+    static func area(_ name: String) -> Color {
+        switch name {
+        case "Career": return metric(.water)[0]
+        case "Wellbeing": return metric(.calories)[0]
+        case "Money": return gold[0]
+        case "Mind": return metric(.commits)[0]
+        default: return accent[0]
+        }
+    }
+
+    static let text = rgb(0xECE8F0)
+
+    static func color(_ source: Priority.Source) -> Color {
+        switch source {
+        case .pinned: return gold[0]
+        case .claude: return accent[0]
+        case .board: return metric(.water)[0]
+        }
+    }
+    static func name(_ source: Priority.Source) -> String {
+        switch source {
+        case .pinned: return "Pinned"
+        case .claude: return "Claude"
+        case .board: return "Board"
+        }
+    }
+    static func icon(_ source: Priority.Source) -> String {
+        switch source {
+        case .pinned: return "pin.fill"
+        case .claude: return "sparkles"
+        case .board: return "arrow.right"
+        }
+    }
+
+    static func fill(_ colors: [Color]) -> LinearGradient {
+        LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+}
+
+/// Charcoal with a faint plum and clay tint, and a fine grain that takes the shine off.
+struct Night: View {
+    /// The widget has a hairline edge; the app window does not.
+    var edge = true
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color(red: 0.29, green: 0.20, blue: 0.45), Color(red: 0.11, green: 0.11, blue: 0.25)],
-                           startPoint: .topLeading, endPoint: .bottom)
+            LinearGradient(colors: [Matte.rgb(0x18151F), Matte.rgb(0x0C0B0F)], startPoint: .topLeading, endPoint: .bottomTrailing)
             GeometryReader { geo in
-                RadialGradient(colors: [Color(red: 0.95, green: 0.58, blue: 0.42), Color(red: 0.89, green: 0.41, blue: 0.44).opacity(0.75), Color.clear],
-                               center: .topTrailing, startRadius: 0, endRadius: max(geo.size.width, geo.size.height) * 0.7)
+                let reach = max(geo.size.width, geo.size.height)
+                RadialGradient(colors: [Matte.plum.opacity(0.34), Color.clear], center: .topLeading,
+                               startRadius: 0, endRadius: reach * 0.85)
+                RadialGradient(colors: [Matte.clay.opacity(0.22), Color.clear], center: .bottomTrailing,
+                               startRadius: 0, endRadius: reach * 0.75)
             }
+            Canvas { context, size in
+                // Fixed seed, so that the grain does not move between redraws.
+                var seed: UInt64 = 7
+                func next(_ limit: CGFloat) -> CGFloat {
+                    seed = seed &* 6364136223846793005 &+ 1442695040888963407
+                    return CGFloat(seed >> 33) / CGFloat(1 << 31) * limit
+                }
+                var light = Path(), dark = Path()
+                for i in 0..<Int(size.width * size.height / 14) {
+                    let dot = CGRect(x: next(size.width), y: next(size.height), width: 0.7, height: 0.7)
+                    if i % 2 == 0 { light.addRect(dot) } else { dark.addRect(dot) }
+                }
+                context.fill(light, with: .color(.white.opacity(0.055)))
+                context.fill(dark, with: .color(.black.opacity(0.22)))
+            }
+            if edge { ContainerRelativeShape().strokeBorder(Color.white.opacity(0.07), lineWidth: 1) }
         }
     }
 }

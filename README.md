@@ -6,7 +6,7 @@ GoalDeck brings your goals, daily numbers and next steps to the desktop. It coun
 
 ## Features
 
-- **Desktop widget** in small, medium and large sizes. Tick steps and tasks, or click the water ring to add a glass.
+- **Desktop widget** in small, medium and large sizes. The next thing to do is on top. Tick it and the rest move up. Click **Water** to add a glass.
 - **Menu bar app** that keeps tracking after the window is closed.
 - **Two-way Notion sync** for goals, steps and the Daily Progress row.
 - **Automatic tracking** of new NeetCode problems and public GitHub commits.
@@ -60,7 +60,7 @@ Daily targets are set in [`Shared/Board.swift`](Shared/Board.swift), and colors 
 - Goals, steps and daily numbers are read from Notion every 10 minutes.
 - Steps ticked in the widget or app, and logged calories, water and sleep, reach Notion within seconds.
 - A higher number typed into Notion is never lowered by tracking.
-- The widget shows open items first: plan tasks, pinned steps, then the next open step of each goal.
+- Priorities are ordered: pinned steps, then today's tasks from Claude's plans (milestones first), then the next open step of each goal. The app shows the top three and folds the rest under **Later**.
 
 ## Privacy and data
 

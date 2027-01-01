@@ -156,3 +156,39 @@ extension Deck {
         board = b
     }
 }
+
+/// One open thing to do today, in the order it should be done.
+struct Priority: Identifiable, Equatable {
+    enum Source: Equatable { case pinned, claude, board }
+    var id: String
+    var title: String
+    var source: Source
+    /// Minutes and goal for a Claude task, the goal for a board step.
+    var detail: String
+    /// Set for a task from a Claude plan, nil for a board step.
+    var task: DayTask?
+}
+
+extension Deck {
+    /// Pinned steps first, then the day's open tasks from Claude's plans (milestones before routines),
+    /// then the next open step of each goal. Finishing one moves the rest up.
+    func priorities(on day: String) -> [Priority] {
+        let steps = (board?.focus(on: day) ?? []).filter { !$0.step.done }
+        let pins = board?.pins ?? []
+        func step(_ f: Board.Focus, _ source: Priority.Source) -> Priority {
+            Priority(id: f.id, title: f.step.title, source: source, detail: f.goal, task: nil)
+        }
+        let open = tasks(on: day).filter { !$0.done }
+        let planned = open.filter(\.isMilestone) + open.filter { !$0.isMilestone }
+        return steps.filter { pins.contains($0.id) }.map { step($0, .pinned) }
+            + planned.map { Priority(id: $0.id, title: $0.title, source: .claude,
+                                     detail: "\($0.minutes) min · \($0.goalTitle)", task: $0) }
+            + steps.filter { !pins.contains($0.id) }.map { step($0, .board) }
+    }
+
+    /// Tasks and steps finished on a day.
+    func finished(on day: String) -> Int {
+        tasks(on: day).filter(\.done).count
+            + (board?.goals.flatMap(\.steps).filter { $0.done && board?.tickedOn[$0.id] == day }.count ?? 0)
+    }
+}
