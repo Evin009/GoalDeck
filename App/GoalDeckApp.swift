@@ -431,7 +431,7 @@ struct SettingsView: View {
                                 loginError = nil
                             } catch { loginError = error.localizedDescription }
                         }
-                    Text("NeetCode and GitHub are counted at 3am, 9am, 3pm and 9pm, or when you choose Sync now. This only happens while GoalDeck is running. Closing the window keeps it in the menu bar.").foregroundStyle(Color.secondary)
+                    Text("GitHub is counted every hour and NeetCode at 3am, 9am, 3pm and 9pm, or when you choose Sync now. This only happens while GoalDeck is running. Closing the window keeps it in the menu bar.").foregroundStyle(Color.secondary)
                     if let loginError { Text(loginError).foregroundStyle(Color.red) }
                     HStack {
                         Button(model.syncing ? "Syncing..." : "Sync now") { model.sync(trackNow: true) }.disabled(model.syncing || !model.hasToken)
