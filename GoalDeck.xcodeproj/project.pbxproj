@@ -1,0 +1,505 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		03E2FCDF6DD0BBBB29F1C565 /* Look.swift in Sources */ = {isa = PBXBuildFile; fileRef = F55ADC0B29BBBFDA6C227EC4 /* Look.swift */; };
+		087E237A5145DBCEF316F744 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D50890A6855273207C03D56 /* Models.swift */; };
+		0CC850802F97C3844DF6E4C7 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D50890A6855273207C03D56 /* Models.swift */; };
+		10D80D7EFC61F87A2EEAE855 /* Board.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAE3CB3F77DAB09B2E4CA75C /* Board.swift */; };
+		167EFFAEF265B37D41529EC9 /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 838D6D576CDB58C9A10CFA00 /* Keychain.swift */; };
+		2064E82F1AFC15E51A83A4A8 /* GoalDeckWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 966BF0F500CCD450DF45A57A /* GoalDeckWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		37C50B88C68BF64A11202454 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DFF4A6967138123D602A9C7 /* Store.swift */; };
+		3976545BA68E95BEB6DCD010 /* BoardSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35874C654868C352CBF6DC15 /* BoardSync.swift */; };
+		4C3ED82AA2CBF3252B7DD6C4 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DBB77F012A5B13DF6B7A47C /* AppModel.swift */; };
+		52F495DFC5271F64F765CED8 /* Planner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A93243C7D96E292B0432313 /* Planner.swift */; };
+		673DA5A40C7848D206D608BF /* GoalDeckWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = E66571BFF11859106C00535E /* GoalDeckWidget.swift */; };
+		6D83B725B553D663768567F4 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DFF4A6967138123D602A9C7 /* Store.swift */; };
+		6F2972F12257A106B4C6BB4B /* GoalDeckApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F5708CA099DBFD577FCD777 /* GoalDeckApp.swift */; };
+		9CE99AB1F14A1CEE006B533F /* NeetCode.swift in Sources */ = {isa = PBXBuildFile; fileRef = C857DB1E16A8EE494F5CDF83 /* NeetCode.swift */; };
+		BDAD0A5C4E40DA6A29D35721 /* Look.swift in Sources */ = {isa = PBXBuildFile; fileRef = F55ADC0B29BBBFDA6C227EC4 /* Look.swift */; };
+		F08D2D69FB7B5BFB157D65CD /* Board.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAE3CB3F77DAB09B2E4CA75C /* Board.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		7C1C313ADFC2F37FD01AF1FE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 152170372A31DED269EA5D2C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA86153E8C13070B35759A4B;
+			remoteInfo = GoalDeckWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		4F13AC944419FBAF6F7A26AE /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				2064E82F1AFC15E51A83A4A8 /* GoalDeckWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0A93243C7D96E292B0432313 /* Planner.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Planner.swift; sourceTree = "<group>"; };
+		252911745CB519BBA6D4E1E2 /* Widget.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Widget.entitlements; sourceTree = "<group>"; };
+		26052F9F0F5DDFD3FB6AA7B1 /* GoalDeck.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GoalDeck.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		35874C654868C352CBF6DC15 /* BoardSync.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BoardSync.swift; sourceTree = "<group>"; };
+		3D50890A6855273207C03D56 /* Models.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		4D1299C1237CEC17A67CADBD /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		4DBB77F012A5B13DF6B7A47C /* AppModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		6E45616057D4E550C4B530B2 /* App.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		6F5708CA099DBFD577FCD777 /* GoalDeckApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GoalDeckApp.swift; sourceTree = "<group>"; };
+		7DFF4A6967138123D602A9C7 /* Store.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		838D6D576CDB58C9A10CFA00 /* Keychain.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
+		8CD97551468844997BA66B41 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		966BF0F500CCD450DF45A57A /* GoalDeckWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = GoalDeckWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		C857DB1E16A8EE494F5CDF83 /* NeetCode.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NeetCode.swift; sourceTree = "<group>"; };
+		E66571BFF11859106C00535E /* GoalDeckWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GoalDeckWidget.swift; sourceTree = "<group>"; };
+		F55ADC0B29BBBFDA6C227EC4 /* Look.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Look.swift; sourceTree = "<group>"; };
+		FAE3CB3F77DAB09B2E4CA75C /* Board.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Board.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		5541C80A07F71221F9A98FA2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		881ACE7BC589F5FBA8121B28 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1CAFD2640472CF1A319105D2 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				FAE3CB3F77DAB09B2E4CA75C /* Board.swift */,
+				3D50890A6855273207C03D56 /* Models.swift */,
+				7DFF4A6967138123D602A9C7 /* Store.swift */,
+			);
+			name = Shared;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		25F8610D8C94C31827881D33 /* SharedUI */ = {
+			isa = PBXGroup;
+			children = (
+				F55ADC0B29BBBFDA6C227EC4 /* Look.swift */,
+			);
+			name = SharedUI;
+			path = SharedUI;
+			sourceTree = "<group>";
+		};
+		C45692DCB1EACC5F1396CFF1 /* Widget */ = {
+			isa = PBXGroup;
+			children = (
+				E66571BFF11859106C00535E /* GoalDeckWidget.swift */,
+				4D1299C1237CEC17A67CADBD /* Info.plist */,
+				252911745CB519BBA6D4E1E2 /* Widget.entitlements */,
+			);
+			name = Widget;
+			path = Widget;
+			sourceTree = "<group>";
+		};
+		E8DA6F42FBE4A551AB5AA136 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				6E45616057D4E550C4B530B2 /* App.entitlements */,
+				4DBB77F012A5B13DF6B7A47C /* AppModel.swift */,
+				35874C654868C352CBF6DC15 /* BoardSync.swift */,
+				6F5708CA099DBFD577FCD777 /* GoalDeckApp.swift */,
+				8CD97551468844997BA66B41 /* Info.plist */,
+				838D6D576CDB58C9A10CFA00 /* Keychain.swift */,
+				C857DB1E16A8EE494F5CDF83 /* NeetCode.swift */,
+				0A93243C7D96E292B0432313 /* Planner.swift */,
+			);
+			name = App;
+			path = App;
+			sourceTree = "<group>";
+		};
+		E9F07004196C8AD8FA164B79 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				26052F9F0F5DDFD3FB6AA7B1 /* GoalDeck.app */,
+				966BF0F500CCD450DF45A57A /* GoalDeckWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		EA182978923F1A2FBED59A0F = {
+			isa = PBXGroup;
+			children = (
+				E9F07004196C8AD8FA164B79 /* Products */,
+				1CAFD2640472CF1A319105D2 /* Shared */,
+				25F8610D8C94C31827881D33 /* SharedUI */,
+				E8DA6F42FBE4A551AB5AA136 /* App */,
+				C45692DCB1EACC5F1396CFF1 /* Widget */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4D71C0F92336EC07518D2D7F /* GoalDeck */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3571DDAEDDCE30E93D4A10E2 /* Build configuration list for PBXNativeTarget "GoalDeck" */;
+			buildPhases = (
+				2C7AE55CBEBB3533AE5BADBD /* Sources */,
+				881ACE7BC589F5FBA8121B28 /* Frameworks */,
+				97172D5F7A7852CD0BF4FA47 /* Resources */,
+				4F13AC944419FBAF6F7A26AE /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C3FCAB8B84EEE0F85A46997B /* PBXTargetDependency */,
+			);
+			name = GoalDeck;
+			productName = GoalDeck;
+			productReference = 26052F9F0F5DDFD3FB6AA7B1 /* GoalDeck.app */;
+			productType = "com.apple.product-type.application";
+		};
+		AA86153E8C13070B35759A4B /* GoalDeckWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 360CEEEE88D12DCCED28FEE1 /* Build configuration list for PBXNativeTarget "GoalDeckWidget" */;
+			buildPhases = (
+				5837916AB052D94C62BA1538 /* Sources */,
+				5541C80A07F71221F9A98FA2 /* Frameworks */,
+				3C691A11486A8FF100BAF5A8 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GoalDeckWidget;
+			productName = GoalDeckWidget;
+			productReference = 966BF0F500CCD450DF45A57A /* GoalDeckWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		152170372A31DED269EA5D2C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = D28E8669996724415FA96275 /* Build configuration list for PBXProject "GoalDeck" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = EA182978923F1A2FBED59A0F;
+			minimizedProjectReferenceProxies = 0;
+			preferredProjectObjectVersion = 100;
+			productRefGroup = E9F07004196C8AD8FA164B79 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4D71C0F92336EC07518D2D7F /* GoalDeck */,
+				AA86153E8C13070B35759A4B /* GoalDeckWidget */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		3C691A11486A8FF100BAF5A8 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		97172D5F7A7852CD0BF4FA47 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		2C7AE55CBEBB3533AE5BADBD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				10D80D7EFC61F87A2EEAE855 /* Board.swift in Sources */,
+				087E237A5145DBCEF316F744 /* Models.swift in Sources */,
+				6D83B725B553D663768567F4 /* Store.swift in Sources */,
+				BDAD0A5C4E40DA6A29D35721 /* Look.swift in Sources */,
+				4C3ED82AA2CBF3252B7DD6C4 /* AppModel.swift in Sources */,
+				3976545BA68E95BEB6DCD010 /* BoardSync.swift in Sources */,
+				6F2972F12257A106B4C6BB4B /* GoalDeckApp.swift in Sources */,
+				167EFFAEF265B37D41529EC9 /* Keychain.swift in Sources */,
+				9CE99AB1F14A1CEE006B533F /* NeetCode.swift in Sources */,
+				52F495DFC5271F64F765CED8 /* Planner.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5837916AB052D94C62BA1538 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F08D2D69FB7B5BFB157D65CD /* Board.swift in Sources */,
+				0CC850802F97C3844DF6E4C7 /* Models.swift in Sources */,
+				37C50B88C68BF64A11202454 /* Store.swift in Sources */,
+				03E2FCDF6DD0BBBB29F1C565 /* Look.swift in Sources */,
+				673DA5A40C7848D206D608BF /* GoalDeckWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C3FCAB8B84EEE0F85A46997B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = GoalDeckWidget;
+			target = AA86153E8C13070B35759A4B /* GoalDeckWidget */;
+			targetProxy = 7C1C313ADFC2F37FD01AF1FE /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		764D2C7535735F709DC04639 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Widget/Widget.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Widget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.goaldeck.app.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		96F1FC476C4AA6150CA62E16 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.goaldeck.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		9CFB66365F4C202DF341B5CA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		BC5D77E293329233FAD5067F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Widget/Widget.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Widget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.goaldeck.app.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		F2D7DC33E73811AECB2A6FE8 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.goaldeck.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		F3F53A5ACF864263A61A42CD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3571DDAEDDCE30E93D4A10E2 /* Build configuration list for PBXNativeTarget "GoalDeck" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				96F1FC476C4AA6150CA62E16 /* Release */,
+				F2D7DC33E73811AECB2A6FE8 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		360CEEEE88D12DCCED28FEE1 /* Build configuration list for PBXNativeTarget "GoalDeckWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				764D2C7535735F709DC04639 /* Release */,
+				BC5D77E293329233FAD5067F /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D28E8669996724415FA96275 /* Build configuration list for PBXProject "GoalDeck" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F3F53A5ACF864263A61A42CD /* Debug */,
+				9CFB66365F4C202DF341B5CA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 152170372A31DED269EA5D2C /* Project object */;
+}
