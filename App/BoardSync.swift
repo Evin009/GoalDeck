@@ -82,15 +82,20 @@ struct Notion {
                 order: number(g, "Order") ?? 999,
                 steps: mine.map {
                     BoardStep(id: id($0), title: title($0, "Step"), order: number($0, "Order") ?? 999,
-                              done: property($0, "Done")["checkbox"] as? Bool ?? false)
+                              done: property($0, "Done")["checkbox"] as? Bool ?? false,
+                              today: property($0, "Today")["checkbox"] as? Bool ?? false)
                 }.sorted { $0.order < $1.order })
         }.sorted { $0.order < $1.order }
     }
 
+    /// The Daily Progress row of a day, or nil if there is none.
+    func findDay(_ day: String) async throws -> [String: Any]? {
+        try await rows(Self.days, ["filter": ["property": "Date", "date": ["equals": day]]]).first
+    }
+
     /// The Daily Progress row of a day, made if it is missing.
     func dayRow(_ day: String) async throws -> [String: Any] {
-        let found = try await rows(Self.days, ["filter": ["property": "Date", "date": ["equals": day]]])
-        if let row = found.first { return row }
+        if let row = try await findDay(day) { return row }
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "EEE, MMM d"
@@ -189,10 +194,13 @@ enum BoardSync {
 
         // 4. Daily rows. A higher number typed into Notion is never lowered by tracking.
         let board = try store.load().board ?? Board()
+        let yesterday = Day.adding(-1, to: today)
         let days = Set([today]).union(commits.filter { $0.value > 0 }.keys).union(board.pendingLogs.keys)
-            .union(track ? [Day.adding(-1, to: today)].filter { board.solvedPerDay[$0] != nil } : [])
-        for day in days.sorted() {
-            let row = try await notion.dayRow(day)
+            .union(track ? [yesterday].filter { board.solvedPerDay[$0] != nil } : [])
+        // Yesterday is read too, as a check-in may be answered after midnight. Reading never makes a row.
+        for day in days.union([yesterday]).sorted() {
+            let found = days.contains(day) ? try await notion.dayRow(day) : try await notion.findDay(day)
+            guard let row = found else { continue }
             var values: [String: Double] = [:]
             for m in Metric.allCases { values[m.rawValue] = Notion.number(row, m.rawValue) }
             let seen = values

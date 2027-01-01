@@ -61,11 +61,13 @@ nb.sawSolved(["a", "b"], day: "d1"); nb.sawSolved(["a", "b", "c"], day: "d1"); n
 check(nb.solvedPerDay == ["d1": 1, "d2": 1], "only newly solved problems count")
 
 func at(_ day: String, _ h: Int, _ m: Int = 0) -> Date { Day.calendar.date(bySettingHour: h, minute: m, second: 0, of: Day.date(day)!)! }
-nb.trackedAt = at("2027-01-05", 10, 1)
-check(!nb.trackingDue(now: at("2027-01-05", 15, 59)) && nb.trackingDue(now: at("2027-01-05", 16)), "counts every 6 hours")
-nb.trackedAt = at("2027-01-05", 22, 1)
-check(!nb.trackingDue(now: at("2027-01-06", 3, 59)) && nb.trackingDue(now: at("2027-01-06", 8)), "a time missed while asleep is made up")
+nb.trackedAt = at("2027-01-05", 9, 1)
+check(!nb.trackingDue(now: at("2027-01-05", 14, 59)) && nb.trackingDue(now: at("2027-01-05", 15)), "counts every 6 hours")
+nb.trackedAt = at("2027-01-05", 21, 1)
+check(!nb.trackingDue(now: at("2027-01-06", 2, 59)) && nb.trackingDue(now: at("2027-01-06", 8)), "a time missed while asleep is made up")
 check(nb.creditDay(now: at("2027-01-06", 8)) == "2027-01-05" && nb.creditDay(now: at("2027-01-06", 16)) == "2027-01-06" && nb.creditDay(now: at("2027-01-05", 22, 30)) == "2027-01-05", "late-night problems go to the evening before")
+
+check(nb.creditDay(now: at("2027-01-06", 9, 15)) == "2027-01-05", "a first count after 9am still credits the evening before")
 
 var wk = Board()
 wk.logs["2027-01-05"] = [Metric.commits.rawValue: 1, Metric.water.rawValue: 8]
@@ -85,6 +87,19 @@ check(pd.priorities(on: "2027-01-04").map(\.title) == ["Three", "Test", "Read", 
 pd.withBoard { $0.tick("s3", day: "2027-01-04"); $0.tick("s1", day: "2027-01-04") }
 pd.toggle(taskID: "m", day: "2027-01-04")
 check(pd.priorities(on: "2027-01-04").map(\.title) == ["Read", "Two"] && pd.finished(on: "2027-01-04") == 3, "the rest move up")
+var chosen = pb
+chosen.pins = ["s2"]
+chosen.goals[0].steps[2].today = true
+pd.board = chosen
+check(pd.priorities(on: "2027-01-04").prefix(2).map(\.title) == ["Three", "Two"], "steps chosen for today come before pins")
+chosen.pins = ["s3"]
+pd.board = chosen
+check(pd.priorities(on: "2027-01-04").filter { $0.title == "Three" }.count == 1, "a step that is chosen and pinned shows once")
+chosen.tick("s3", day: "2027-01-04")
+pd.board = chosen
+check(!pd.priorities(on: "2027-01-04").contains { $0.title == "Three" }, "a chosen step leaves the list when done")
+let saved = try JSONDecoder().decode(BoardStep.self, from: Data(#"{"id":"a","title":"A","order":1,"done":false}"#.utf8))
+check(saved.today == nil, "files saved before Today still load")
 
 if CommandLine.arguments.contains("sync") {
     let local = URL(string: "http://127.0.0.1:8123/")!
@@ -125,6 +140,12 @@ if CommandLine.arguments.contains("sync") {
     let quiet = try await BoardSync.run(store: s, notion: api, track: false, github: { throw SyncError(message: "called") }, neetcode: { throw SyncError(message: "called") })
     let after = try await remote("new")
     check(quiet.isEmpty && num(after, "Water (glasses)") == 6 && num(after, "Commits") == 4, "between counts only Notion is synced")
+    _ = try await api.call("PATCH", "pages/s9", ["properties": ["Today": ["checkbox": true]]])
+    _ = try await api.call("PATCH", "pages/new", ["properties": ["Date": ["date": ["start": Day.adding(-1, to: today)]], "Calories": ["number": 2500]]])
+    _ = try await sync()
+    b = try s.load().board!
+    check(b.focus(on: today).first?.step.title == "Step 9", "a step ticked Today in Notion comes first")
+    check(b.value(.calories, on: Day.adding(-1, to: today)) == 2500, "numbers added to yesterday in Notion arrive")
     let bad = Notion(token: "bad", base: local)
     try s.update { $0.withBoard { $0.tick("s3", day: today) } }
     do { _ = try await BoardSync.run(store: s, notion: bad, track: true, github: { [:] }, neetcode: { [] }); check(false, "bad token") } catch { print("     ", error.localizedDescription); check(true, "bad token reported") }

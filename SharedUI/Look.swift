@@ -99,13 +99,14 @@ enum Matte {
 
     static func color(_ source: Priority.Source) -> Color {
         switch source {
-        case .pinned: return gold[0]
+        case .today, .pinned: return gold[0]
         case .claude: return accent[0]
         case .board: return metric(.water)[0]
         }
     }
     static func name(_ source: Priority.Source) -> String {
         switch source {
+        case .today: return "Today"
         case .pinned: return "Pinned"
         case .claude: return "Claude"
         case .board: return "Board"
@@ -113,6 +114,7 @@ enum Matte {
     }
     static func icon(_ source: Priority.Source) -> String {
         switch source {
+        case .today: return "sun.max.fill"
         case .pinned: return "pin.fill"
         case .claude: return "sparkles"
         case .board: return "arrow.right"

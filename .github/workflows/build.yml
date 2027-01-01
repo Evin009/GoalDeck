@@ -1,0 +1,16 @@
+name: Build and test
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tests
+        run: |
+          swiftc Shared/*.swift App/BoardSync.swift App/Planner.swift Tests/main.swift -o "$RUNNER_TEMP/tests"
+          "$RUNNER_TEMP/tests"
+      - name: Build the app and widget
+        run: xcodebuild -project GoalDeck.xcodeproj -scheme GoalDeck -configuration Release -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO build
